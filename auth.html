@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - SIBF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sibfGreen: {
+                            dark: '#064E3B',
+                            primary: '#10B981',
+                            light: '#34D399',
+                        },
+                        sibfGold: {
+                            primary: '#D97706',
+                            light: '#FBBF24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="./styles.css" rel="stylesheet">
+</head>
+
+<body class="bg-slate-50 h-screen overflow-hidden flex flex-col">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <div id="student-portal-container" class="flex-1 overflow-auto relative">
+
+        <!-- Login Page -->
+        <div id="login-page" class="min-h-full flex flex-col items-center justify-center p-6 bg-[#004d40]">
+            <div class="w-full max-w-md animate-scale-in">
+                <div class="text-center mb-8">
+                    <div
+                        class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl">
+                        <img src="./assets/sibf_logo.jpg" class="w-16 h-16 rounded-full">
+                    </div>
+                    <h1 class="text-4xl font-black text-white mb-2">Student Portal</h1>
+                    <p class="text-emerald-300 font-bold">Sign in to your account</p>
+                </div>
+
+                <div class="bg-white rounded-[2rem] p-10 shadow-3xl">
+                    <form id="login-form" onsubmit="handleLogin(event)">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-black text-slate-700 mb-2 ml-1">Email Address</label>
+                                <input type="email" id="login-email" required
+                                    class="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all"
+                                    placeholder="student@example.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-black text-slate-700 mb-2 ml-1">Password</label>
+                                <input type="password" id="login-password" required
+                                    class="w-full px-6 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all"
+                                    placeholder="••••••••">
+                            </div>
+                            <button type="submit" id="login-btn"
+                                class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl shadow-xl transition-all transform hover:-translate-y-1 active:scale-95">
+                                Sign In
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                        <p class="text-slate-500 font-medium">Don't have an account?</p>
+                        <button onclick="showView('register-page')"
+                            class="mt-1 text-emerald-600 font-black hover:text-emerald-500 transition-colors">Register
+                            Now</button>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <a href="index.html"
+                        class="text-emerald-100/60 hover:text-white transition-colors text-sm font-bold tracking-widest uppercase">←
+                        Back to Home</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Page -->
+        <div id="register-page" class="hidden min-h-full bg-slate-50 flex flex-col">
+            <header class="bg-white shadow-sm sticky top-0 z-40">
+                <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <img src="./assets/sibf_logo.jpg" class="w-8 h-8 rounded-full">
+                        <h1 class="font-bold text-slate-800">Registration</h1>
+                    </div>
+                    <button onclick="showView('login-page')" class="text-slate-500 hover:text-slate-700">Cancel</button>
+                </div>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="bg-white border-b py-4">
+                <div class="max-w-3xl mx-auto px-6">
+                    <div class="flex items-center justify-between relative mb-2">
+                        <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10"></div>
+                        <div id="progress-bar"
+                            class="absolute top-1/2 left-0 h-1 bg-emerald-500 -z-10 transition-all duration-300"
+                            style="width: 0%"></div>
+
+                        <div id="step-1"
+                            class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm shadow ring-4 ring-white">
+                            1</div>
+                        <div id="step-2"
+                            class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm shadow ring-4 ring-white">
+                            2</div>
+                        <div id="step-3"
+                            class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm shadow ring-4 ring-white">
+                            3</div>
+                        <div id="step-4"
+                            class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm shadow ring-4 ring-white">
+                            4</div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 font-medium">
+                        <span>Account</span><span>Personal</span><span>Academic</span><span>Docs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 md:p-12">
+                <form id="registration-form" onsubmit="handleRegistration(event)"
+                    class="max-w-3xl mx-auto glass-card rounded-[2.5rem] p-10 md:p-12 shadow-3xl border border-white/10 relative overflow-hidden">
+                    <div
+                        class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 to-sky-500 opacity-50">
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div id="form-step-1" class="animate-fade-in space-y-8">
+                        <div>
+                            <h2 class="text-3xl font-black text-slate-900 mb-2">Institutional Enrollment</h2>
+                            <p class="text-slate-500 font-medium">Phase 1: Security & Identity Configuration</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="md:col-span-2">
+                                <label
+                                    class="block text-sm font-black text-slate-700 mb-3 ml-1 uppercase tracking-wider">Full
+                                    Legal Name</label>
+                                <input type="text" id="reg-fullname" required
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-sm font-black text-slate-700 mb-3 ml-1 uppercase tracking-wider">Official
+                                    Email</label>
+                                <input type="email" id="reg-email" required
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-sm font-black text-slate-700 mb-3 ml-1 uppercase tracking-wider">Mobile
+                                    Connection</label>
+                                <input type="tel" id="reg-phone" required
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-sm font-black text-slate-700 mb-3 ml-1 uppercase tracking-wider">Access
+                                    Password</label>
+                                <input type="password" id="reg-password" required minlength="8"
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-sm font-black text-slate-700 mb-3 ml-1 uppercase tracking-wider">Verify
+                                    Password</label>
+                                <input type="password" id="reg-confirm-password" required
+                                    class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div id="form-step-2" class="hidden animate-fade-in space-y-6">
+                        <h2 class="text-2xl font-bold text-slate-800">Personal Data</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Date of Birth</label>
+                                <input type="date" id="reg-dob" required
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Gender</label>
+                                <select id="reg-gender" required
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none bg-white">
+                                    <option value="">Select</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Nationality</label>
+                                <input type="text" id="reg-nationality" required
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Address</label>
+                                <textarea id="reg-address" required rows="2"
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div id="form-step-3" class="hidden animate-fade-in space-y-6">
+                        <h2 class="text-2xl font-bold text-slate-800">Academic Info</h2>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Select Program</label>
+                                <select id="reg-program" required
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none bg-white">
+                                    <option value="">Select Program</option>
+                                    <optgroup label="New Programs – 2026 (SLIBF)">
+                                        <option value="SLIBF: CIBE">Certified Islamic Banking Expert (CIBE)</option>
+                                        <option value="SLIBF: CIIE">Certified Islamic Insurance Expert (CIIE)</option>
+                                        <option value="SLIBF: CPFE">Certified Public Finance Expert (CPFE)</option>
+                                    </optgroup>
+                                    <optgroup label="New Programs – 2026 (AAOIFI)">
+                                        <option value="AAOIFI: CIPA">Certified Islamic Professional Accountant (CIPA)
+                                        </option>
+                                        <option value="AAOIFI: CSAA">Certified Shari’ah Auditor & Advisor (CSAA)
+                                        </option>
+                                        <option value="AAOIFI: CSE">Certified Shari’ah Expert (CSE)</option>
+                                    </optgroup>
+                                    <optgroup label="New Programs – 2026 (CIBAFI)">
+                                        <option value="CIBAFI: EPM">Executive Professional Master (EPM)</option>
+                                        <option value="CIBAFI: CRM">Risk Management Specialist (CRM)</option>
+                                        <option value="CIBAFI: CIB">Certified Islamic Banker (CIB)</option>
+                                    </optgroup>
+                                    <optgroup label="Executive">
+                                    <optgroup label="Diplomas">
+                                        <option value="Islamic Finance">Diploma in Islamic Finance</option>
+                                        <option value="Banking">Diploma in Banking & Finance</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Intake</label>
+                                <select id="reg-intake" required
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none bg-white">
+                                    <option value="Spring 2026">Spring 2026</option>
+                                    <option value="Fall 2026">Fall 2026</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-2">GPA</label>
+                                <input type="text" id="reg-gpa"
+                                    class="input-field w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div id="form-step-4" class="hidden animate-fade-in space-y-6">
+                        <h2 class="text-2xl font-bold text-slate-800">Upload Documents</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Upload Box 1 -->
+                            <div class="document-upload rounded-xl p-6 text-center cursor-pointer bg-slate-50"
+                                onclick="simulateUpload(this, 'National ID')">
+                                <div
+                                    class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 transition-colors">
+                                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-slate-700">National ID</p>
+                                <p class="text-xs text-slate-500">Tap to upload</p>
+                            </div>
+                            <!-- Upload Box 2 -->
+                            <div class="document-upload rounded-xl p-6 text-center cursor-pointer bg-slate-50"
+                                onclick="simulateUpload(this, 'Certificate')">
+                                <div
+                                    class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 transition-colors">
+                                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-medium text-slate-700">Certificate</p>
+                                <p class="text-xs text-slate-500">Tap to upload</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nav Buttons -->
+                    <div class="flex justify-between mt-8 pt-6 border-t border-slate-100">
+                        <button type="button" id="prev-btn" onclick="prevStep()"
+                            class="hidden px-6 py-2 rounded-lg text-slate-600 hover:bg-slate-50 font-medium">Back</button>
+                        <div class="flex-1"></div>
+                        <button type="button" id="next-btn" onclick="nextStep()"
+                            class="btn-primary px-8 py-2 rounded-lg text-white font-bold shadow-lg">Continue</button>
+                        <button type="submit" id="submit-btn"
+                            class="hidden btn-success px-8 py-2 rounded-lg text-white font-bold shadow-lg">Submit
+                            Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <!-- Student Dashboard -->
+        <div id="student-dashboard" class="hidden min-h-screen bg-slate-50 flex flex-col md:flex-row relative">
+
+            <!-- Mobile Header -->
+            <div class="md:hidden bg-white shadow-sm p-4 flex justify-between items-center z-30 sticky top-0">
+                <div class="flex items-center space-x-2">
+                    <img src="./assets/sibf_logo.jpg" class="w-8 h-8 rounded-full">
+                    <span class="font-bold text-slate-800">Student Portal</span>
+                </div>
+                <button onclick="toggleSidebar()"
+                    class="text-slate-600 focus:outline-none p-2 border border-slate-200 rounded-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Sidebar Overlay -->
+            <div id="sidebar-overlay" onclick="toggleSidebar()"
+                class="fixed inset-0 bg-black/50 z-40 hidden md:hidden transition-opacity"></div>
+
+            <!-- Sidebar -->
+            <aside id="app-sidebar"
+                class="fixed md:static inset-y-0 left-0 z-50 w-64 sidebar-gradient p-6 text-white flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 shadow-xl md:shadow-none h-full overflow-y-auto">
+                <div>
+                    <div class="flex items-center space-x-3 mb-8">
+                        <img src="./assets/sibf_logo.jpg" class="w-10 h-10 rounded-full border-2 border-white/20">
+                        <span class="font-bold text-lg">SIBF Portal</span>
+                    </div>
+                    <nav class="space-y-2">
+                        <a href="javascript:void(0)"
+                            class="nav-link active block py-2 px-4 rounded-lg bg-white/10">Dashboard</a>
+                        <a href="javascript:void(0)"
+                            class="nav-link block py-2 px-4 rounded-lg opacity-70 hover:opacity-100 transition-opacity">My
+                            Profile</a>
+                        <a href="javascript:void(0)"
+                            class="nav-link block py-2 px-4 rounded-lg opacity-70 hover:opacity-100 transition-opacity">Documents</a>
+                    </nav>
+                </div>
+                <button onclick="logout()"
+                    class="block w-full py-2 px-4 rounded-lg bg-white/10 hover:bg-white/20 text-center mt-4 transition-colors">Logout</button>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6 md:p-10 overflow-y-auto w-full">
+                <header class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">Welcome, <span id="student-name">Student</span>
+                        </h2>
+                        <p class="text-slate-500">Here is your application status.</p>
+                    </div>
+                    <span id="status-badge"
+                        class="px-4 py-2 rounded-full text-white font-semibold text-sm bg-slate-400 self-start md:self-auto">Loading...</span>
+                </header>
+
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <p class="text-slate-500 text-sm">Program</p>
+                        <p class="text-lg font-bold text-slate-800" id="student-program">--</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                        <p class="text-slate-500 text-sm">Application Date</p>
+                        <p class="text-lg font-bold text-slate-800" id="submission-date">--</p>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-6">
+                    <h3 class="font-bold text-emerald-900 mb-2">Next Steps</h3>
+                    <p class="text-emerald-800">Your application is currently being reviewed by the admissions
+                        committee. We will notify you via email once a decision has been made.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>

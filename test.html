@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | SIBF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #004d26; 
+            --accent: #f26522;  
+            --sidebar-dark: #00361b;
+            --bg: #f0f4f2;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: var(--sidebar-width); background: var(--primary); color: white;
+            position: fixed; height: 100vh; padding: 30px 20px; display: flex;
+            flex-direction: column; z-index: 100; border-right: 4px solid var(--accent);
+        }
+
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; color: white; margin-bottom: 30px; padding-left: 10px; }
+        .sidebar-brand i { color: var(--accent); }
+
+        .sidebar-profile { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-profile img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; margin-bottom: 10px; background: #eee; }
+
+        .nav-item { display: flex; align-items: center; gap: 15px; padding: 14px 18px; color: #e2e8f0; text-decoration: none; border-radius: 12px; margin-bottom: 8px; transition: 0.3s; cursor: pointer; }
+        .nav-item:hover { background: rgba(242, 101, 34, 0.1); color: white; }
+        .nav-item.active { background: var(--accent); color: white; font-weight: 600; box-shadow: 0 4px 12px rgba(242, 101, 34, 0.3); }
+
+        .logout-btn { margin-top: auto; color: #ffcfcf; display: flex; align-items: center; gap: 15px; padding: 14px 18px; cursor: pointer; text-decoration: none; transition: 0.3s; font-weight: 600; }
+        .logout-btn:hover { color: white; background: rgba(255,0,0,0.1); border-radius: 12px; }
+
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; width: calc(100% - var(--sidebar-width)); }
+
+        header { margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; }
+        header h1 { font-size: 28px; color: var(--primary); font-weight: 700; }
+        header p { color: var(--text-muted); margin-top: 5px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+
+        .stat-card {
+            background: var(--white); padding: 20px; border-radius: 16px; display: flex; align-items: center; gap: 15px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02); border-bottom: 4px solid transparent; transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-bottom: 4px solid var(--accent); }
+
+        .gpa-card-highlight { background: linear-gradient(135deg, #004d26 0%, #00361b 100%); color: white; border-bottom: 4px solid var(--accent) !important; }
+        .gpa-card-highlight .stat-info h3 { color: var(--accent); font-size: 24px; }
+        .gpa-card-highlight .icon-box { background: rgba(242, 101, 34, 0.2); color: var(--accent); }
+
+        .icon-box { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .theme-green { background: #e6f4ea; color: var(--primary); }
+        .theme-orange { background: #fff4ed; color: var(--accent); }
+        .theme-dark { background: #f1f5f9; color: var(--sidebar-dark); }
+        .theme-blue { background: #e0f2fe; color: #0369a1; }
+
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeInUp 0.5s ease; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card-container { background: var(--white); padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); margin-bottom: 30px; }
+        .card-container h2 { color: var(--primary); margin-bottom: 20px; font-size: 20px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: var(--white); background: var(--primary); font-weight: 600; font-size: 14px; }
+        th:first-child { border-radius: 8px 0 0 0; }
+        th:last-child { border-radius: 0 8px 0 0; }
+        td { padding: 15px; color: var(--text-main); font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+        tr:hover td { background-color: #f8fafc; }
+        
+        .badge { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .bg-pass { background: #dcfce7; color: #166534; }
+        .bg-fail { background: #fee2e2; color: #991b1b; }
+
+        .profile-card-img { width: 110px; height: 110px; border-radius: 12px; object-fit: cover; border: 3px solid #f1f5f9; }
+        .registration-info { background: #fafafa; padding: 20px; border-radius: 12px; border-left: 5px solid var(--accent); margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-graduation-cap"></i> SIBF PORTAL</div>
+        <div class="sidebar-profile">
+            <img id="sideProfilePic" src="https://via.placeholder.com/80">
+            <div id="sideStudentName" style="font-weight: 600; font-size: 14px; color: white; margin-top: 5px;">Ardayga</div>
+        </div>
+
+        <div class="nav-item active" onclick="showSection('overview', this)"><i class="fas fa-th-large"></i> Dashboard</div>
+        <div class="nav-item" onclick="showSection('courses', this)"><i class="fas fa-book-open"></i> My Courses</div>
+        <div class="nav-item" onclick="showSection('attendance', this)"><i class="fas fa-calendar-check"></i> Attendance</div>
+        <div class="nav-item" onclick="showSection('grades', this)"><i class="fas fa-file-invoice"></i> My Results</div>
+        <div class="nav-item" onclick="showSection('payments', this)"><i class="fas fa-money-bill-wave"></i> Payments</div>
+        <div class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div class="header-text">
+                <h1 id="welcomeText">Soo dhowaw...</h1>
+                <p id="studentIDDisplay">Student ID: ...</p>
+            </div>
+        </header>
+
+        <section id="overview" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card gpa-card-highlight">
+                    <div class="icon-box"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-info">
+                        <h3 id="gpaSummary">0.00</h3>
+                        <p style="font-size:12px; color:rgba(255,255,255,0.7)">Cumulative GPA</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box theme-green"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-info"><h3 id="attSummary">0%</h3><p style="font-size:12px; color:var(--text-muted)">Attendance</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box theme-blue"><i class="fas fa-wallet"></i></div>
+                    <div class="stat-info"><h3 id="balanceSummary">$0</h3><p style="font-size:12px; color:var(--text-muted)">Balance</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box theme-dark"><i class="fas fa-university"></i></div>
+                    <div class="stat-info"><h3 id="courseCountDisplay">0</h3><p style="font-size:12px; color:var(--text-muted)">Courses</p></div>
+                </div>
+            </div>
+
+            <div class="card-container">
+                <h2><i class="fas fa-user-circle"></i> Personal Profile</h2>
+                <div style="display: flex; gap: 30px; align-items: flex-start;">
+                    <img id="mainProfilePic" src="https://via.placeholder.com/100" class="profile-card-img">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1;">
+                        <div><span style="color:var(--text-muted); font-size:13px;">Faculty:</span> <p id="displayFaculty" style="font-weight:600; color:var(--primary)">---</p></div>
+                        <div><span style="color:var(--text-muted); font-size:13px;">Academic Status:</span> <p id="academicStatus" style="color:#22c55e; font-weight:600">Active Student</p></div>
+                        <div><span style="color:var(--text-muted); font-size:13px;">Institution:</span> <p style="font-weight:600">SIBF Institute</p></div>
+                    </div>
+                </div>
+                
+                <div class="registration-info">
+                    <h4 style="margin-bottom:15px; color:var(--primary)">Registered Courses (Overview)</h4>
+                    <table>
+                        <thead><tr><th>Code</th><th>Course Title</th><th>Cr.Hrs</th></tr></thead>
+                        <tbody id="overviewCoursesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="courses" class="content-section">
+            <div class="card-container">
+                <h2><i class="fas fa-book"></i> My Registered Courses</h2>
+                <table>
+                    <thead><tr><th>Code</th><th>Title</th><th>Instructor</th><th>Credit Hours</th></tr></thead>
+                    <tbody id="coursesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        
+
+        <section id="attendance" class="content-section">
+            <div class="card-container">
+                <h2><i class="fas fa-calendar-check"></i> Attendance Record</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead>
+                    <tbody id="attendanceTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="grades" class="content-section">
+            <div class="card-container">
+                <h2><i class="fas fa-file-invoice"></i> My Exam Results</h2>
+                <table>
+                    <thead><tr><th>Maadada</th><th>Taariikhda</th><th>Dhibcaha</th><th>Result</th></tr></thead>
+                    <tbody id="gradesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="payments" class="content-section">
+            <div class="stats-grid">
+                <div class="stat-card" style="border-left: 5px solid #004d26;"><div class="stat-info"><p style="font-size:13px; color:var(--text-muted)">Total Fees</p><h2 id="totalFees">$0.00</h2></div></div>
+                <div class="stat-card" style="border-left: 5px solid #22c55e;"><div class="stat-info"><p style="font-size:13px; color:var(--text-muted)">Total Paid</p><h2 id="totalPaid" style="color:#22c55e;">$0.00</h2></div></div>
+                <div class="stat-card" style="border-left: 5px solid #ef4444;"><div class="stat-info"><p style="font-size:13px; color:var(--text-muted)">Remaining Balance</p><h2 id="totalBalance" style="color:#ef4444;">$0.00</h2></div></div>
+            </div>
+            <div class="card-container">
+                <h2><i class="fas fa-history"></i> Payment History</h2>
+                <table>
+                    <thead><tr><th>Date</th><th>Description</th><th>Receipt No.</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody id="paymentsTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+<script>
+    /**
+     * 🟢 PROFESSIONAL API & REAL-TIME INTEGRATION
+     */
+    const API_CONFIG = {
+        ENABLED: false, // DHIG 'true' marka kooxdaadu API-ga ku soo dhoweeyaan
+        BASE_URL: "https://api.sibf-portal.so/v1" 
+    };
+
+    // 1. Helitaanka Xogta
+    let currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    let studentRecords = JSON.parse(localStorage.getItem("studentRecords")) || {};
+
+    window.onload = async function() {
+        if (!currentUser) { 
+            window.location.href = "../login/index.html"; 
+            return; 
+        }
+
+        // Profile UI
+        document.getElementById("welcomeText").innerText = `Ku soo dhowaw, ${currentUser.name}`;
+        document.getElementById("sideStudentName").innerText = currentUser.name;
+        document.getElementById("studentIDDisplay").innerText = `Student ID: ${currentUser.id}`;
+        
+        // Load All Data
+        await refreshData();
+    };
+
+    async function refreshData() {
+        if (API_CONFIG.ENABLED) {
+            try {
+                const response = await fetch(`${API_CONFIG.BASE_URL}/student/${currentUser.id}`);
+                if (response.ok) {
+                    const freshData = await response.json();
+                    studentRecords[currentUser.id] = freshData;
+                    localStorage.setItem("studentRecords", JSON.stringify(studentRecords));
+                }
+            } catch (err) { console.warn("API Error - Waxaan isticmaalayaa LocalStorage"); }
+        }
+
+        // Run UI Updates
+        updateUI();
+    }
+
+    /**
+     * 🟢 CROSS-TAB SYNC (Tani waxay isku xidhaa Portals-ka adoon API isticmaalin)
+     * Haddii ay Admin-ka wax ku beddelaan, halkan si toos ah ayay isu beddelaysaa
+     */
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'studentRecords') {
+            studentRecords = JSON.parse(event.newValue);
+            updateUI();
+        }
+    });
+
+    function updateUI() {
+        loadMyAttendance();
+        loadMyExamResults();
+        loadMyPayments();
+        loadAssignedClasses();
+        loadExams();
+    }
+
+    // --- DATA RENDERING FUNCTIONS ---
+
+    function loadMyAttendance() {
+        const myData = studentRecords[currentUser.id];
+        const aBody = document.getElementById("attendanceTableBody");
+        if (!myData || !myData.attendanceDetails) return;
+        
+        let presentCount = 0;
+        aBody.innerHTML = myData.attendanceDetails.map(a => {
+            if(a.status === "Present") presentCount++;
+            return `<tr><td>${a.date}</td><td><b>${a.subject}</b></td><td style="color:${a.status === 'Present' ? '#22c55e' : '#ef4444'}; font-weight:700">${a.status}</td></tr>`;
+        }).reverse().join('');
+        
+        document.getElementById("attSummary").innerText = Math.round((presentCount / myData.attendanceDetails.length) * 100) + "%";
+    }
+
+    function loadMyExamResults() {
+        const myData = studentRecords[currentUser.id];
+        const gBody = document.getElementById("gradesTableBody");
+        if (!myData || !myData.grades) return;
+
+        let totalPoints = 0;
+        gBody.innerHTML = myData.grades.map(g => {
+            const score = (parseInt(g.mid) || 0) + (parseInt(g.final) || 0);
+            totalPoints += score >= 50 ? 3 : 0; // Tusaale dhibco
+            return `<tr><td><b>${g.subject}</b></td><td>${g.date || '-'}</td><td><b>${score}</b></td><td><span class="badge ${score >= 50 ? 'bg-pass' : 'bg-fail'}">${score >= 50 ? 'PASS' : 'FAIL'}</span></td></tr>`;
+        }).reverse().join('');
+        document.getElementById("gpaSummary").innerText = (totalPoints / (myData.grades.length || 1)).toFixed(2);
+    }
+
+    function loadMyPayments() {
+        const myData = studentRecords[currentUser.id];
+        const pBody = document.getElementById("paymentsTableBody");
+        let total = 600, paid = 0;
+
+        if (myData && myData.payments) {
+            pBody.innerHTML = myData.payments.map(p => {
+                paid += parseFloat(p.amount || 0);
+                return `<tr><td>${p.date}</td><td><b>${p.desc}</b></td><td>#${p.receipt}</td><td>$${p.amount}</td><td><span class="badge bg-pass">Paid</span></td></tr>`;
+            }).join('');
+        }
+        
+        document.getElementById("totalFees").innerText = `$${total.toFixed(2)}`;
+        document.getElementById("totalPaid").innerText = `$${paid.toFixed(2)}`;
+        document.getElementById("totalBalance").innerText = `$${(total - paid).toFixed(2)}`;
+        document.getElementById("balanceSummary").innerText = `$${(total - paid).toFixed(0)}`;
+    }
+
+    function loadAssignedClasses() {
+        const globalCourses = JSON.parse(localStorage.getItem("globalCourses")) || [];
+        document.getElementById("overviewCoursesBody").innerHTML = globalCourses.map(d => `<tr><td>${d.code}</td><td><b>${d.name}</b></td><td>${d.crh}</td></tr>`).join('');
+        document.getElementById("coursesTableBody").innerHTML = globalCourses.map(d => `<tr><td>${d.code}</td><td><b>${d.name}</b></td><td>${d.instructor}</td><td>${d.crh}</td></tr>`).join('');
+        document.getElementById("courseCountDisplay").innerText = globalCourses.length;
+    }
+
+    function loadExams() {
+        const exams = JSON.parse(localStorage.getItem("exams_list")) || [];
+        document.getElementById("examsTableBody").innerHTML = exams.map(ex => `<tr><td><b>${ex.course}</b></td><td>${ex.type}</td><td>${ex.date}</td><td>${ex.time}</td></tr>`).join('');
+    }
+
+    function showSection(id, element) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById(id).classList.add('active'); 
+        element.classList.add('active');
+    }
+
+    function logout() { 
+        if(confirm("Ma hubtaa inaad baxayso?")) { 
+            localStorage.removeItem("currentUser"); 
+            window.location.href = "../login/index.html"; 
+        } 
+    }
+</script>
+</body>
+</html>
